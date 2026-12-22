@@ -1,0 +1,8 @@
+{
+  "name": "Asha Rao",
+  "age": 34,
+  "gender": "F",
+  "height_cm": 162,
+  "weight_kg": 58.5,
+  "conditions": ["Asthma", "Migraine"]
+}
