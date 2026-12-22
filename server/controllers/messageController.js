@@ -1,3 +1,5 @@
+const fs = require('fs');
+const path = require('path');
 const mongoose = require('mongoose');
 const Message = require('../models/Message');
 const Appointment = require('../models/Appointment');
@@ -6,6 +8,7 @@ const Doctor = require('../models/Doctor');
 const { findAccountById } = require('../utils/accounts');
 const { areCareContacts } = require('../utils/care');
 const { getSocketServer } = require('../utils/notify');
+const { CHAT_FILE_TYPES, CHAT_DIR } = require('../middleware/uploadMiddleware');
 
 // The people I can message: everyone I have a non-cancelled appointment with
 async function contactIds(me) {
@@ -60,19 +63,43 @@ async function getThread(req, res, next) {
   }
 }
 
-// POST /api/messages/:personId   body: { text }
+// Deletes an uploaded chat file when the message is rejected (so no unused files stay on disk)
+function removeUploadedFile(file) {
+  if (file) fs.unlink(file.path, () => {});
+}
+
+// POST /api/messages/:personId   form data: text (optional if a file is sent), file (optional)
 async function sendMessage(req, res, next) {
   try {
-    if (!mongoose.isValidObjectId(req.params.personId)) return res.status(404).json({ success: false, message: 'Conversation not found.' });
+    if (!mongoose.isValidObjectId(req.params.personId)) {
+      removeUploadedFile(req.file);
+      return res.status(404).json({ success: false, message: 'Conversation not found.' });
+    }
     const text = String(req.body.text || '').trim();
-    if (!text) return res.status(400).json({ success: false, message: 'Please type a message.' });
-    if (text.length > 2000) return res.status(400).json({ success: false, message: 'Messages must be 2000 characters or fewer.' });
+    // A message needs some text, a file, or both
+    if (!text && !req.file) return res.status(400).json({ success: false, message: 'Please type a message or attach a file.' });
+    if (text.length > 2000) {
+      removeUploadedFile(req.file);
+      return res.status(400).json({ success: false, message: 'Messages must be 2000 characters or fewer.' });
+    }
     if (!(await areCareContacts(req.user._id, req.params.personId))) {
+      removeUploadedFile(req.file);
       return res.status(403).json({ success: false, message: 'You can only message people you have an appointment with.' });
     }
 
+    const data = { from: req.user._id, to: req.params.personId, text };
+    if (req.file) {
+      data.attachment = {
+        originalName: req.file.originalname.slice(0, 200),
+        storedName: req.file.filename,
+        // We set the type from the extension ourselves instead of trusting the browser
+        mimeType: CHAT_FILE_TYPES[path.extname(req.file.filename).toLowerCase()],
+        size: req.file.size,
+      };
+    }
+
     // Saved in MongoDB first, then delivered instantly with Socket.io
-    const message = await Message.create({ from: req.user._id, to: req.params.personId, text });
+    const message = await Message.create(data);
     const io = getSocketServer();
     if (io) {
       io.to(String(req.params.personId)).emit('message', { message, from: { _id: req.user._id, name: req.user.name } });
@@ -94,4 +121,32 @@ async function getUnreadCount(req, res, next) {
   }
 }
 
-module.exports = { getConversations, getThread, sendMessage, getUnreadCount };
+// GET /api/messages/attachments/:messageId - only the sender and the receiver can open the file
+async function downloadAttachment(req, res, next) {
+  try {
+    if (!mongoose.isValidObjectId(req.params.messageId)) return res.status(404).json({ success: false, message: 'File not found.' });
+    const message = await Message.findById(req.params.messageId);
+    if (!message || !message.attachment || !message.attachment.storedName) {
+      return res.status(404).json({ success: false, message: 'File not found.' });
+    }
+    const me = String(req.user._id);
+    if (String(message.from) !== me && String(message.to) !== me) {
+      return res.status(403).json({ success: false, message: 'You do not have access to this file.' });
+    }
+
+    const filePath = path.join(CHAT_DIR, message.attachment.storedName);
+    if (!fs.existsSync(filePath)) return res.status(404).json({ success: false, message: 'The file is missing on the server.' });
+
+    // Images and PDFs can be viewed in the browser; other files (Word, Excel...) are downloaded
+    const { mimeType, originalName } = message.attachment;
+    const viewable = mimeType.startsWith('image/') || mimeType === 'application/pdf' || mimeType === 'text/plain';
+    res.setHeader('Content-Type', mimeType);
+    res.setHeader('X-Content-Type-Options', 'nosniff'); // the browser must not guess another type
+    res.setHeader('Content-Disposition', `${viewable ? 'inline' : 'attachment'}; filename*=UTF-8''${encodeURIComponent(originalName)}`);
+    return fs.createReadStream(filePath).pipe(res);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+module.exports = { getConversations, getThread, sendMessage, getUnreadCount, downloadAttachment };

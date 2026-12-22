@@ -239,3 +239,8 @@ footer.hp-footer {
 .hp-badge-earned { background-color: rgba(255, 193, 7, 0.12); border-color: #ffc107 !important; }
 .hp-badge-earned .bi { color: #b8860b; }
 .hp-badge-locked { color: #6c757d; background-color: #f8f9fa; }
+
+/* ---------- Chat attachments ---------- */
+.hp-chat-image { display: block; width: 220px; max-width: 100%; height: 160px; border-radius: 0.6rem; overflow: hidden; background: #e9ecef; }
+.hp-chat-image img { width: 100%; height: 100%; object-fit: cover; }
+.hp-chat-file { max-width: 260px; white-space: normal; }

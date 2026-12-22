@@ -5,7 +5,10 @@ import { useAuth } from '../context/AuthContext';
 import { useSocket } from '../context/SocketContext';
 import AlertMessage from '../components/AlertMessage';
 import EmptyState from '../components/EmptyState';
+import ChatAttachment from '../components/ChatAttachment';
 import { formatDateTime } from '../utils/format';
+import { formatFileSize } from '../utils/care';
+import { CHAT_ACCEPT, CHAT_MAX_MB, checkChatFile, fileIcon } from '../utils/chatFiles';
 
 // Secure messaging between a user and their doctors.
 // Messages are saved in MongoDB and delivered instantly with Socket.io.
@@ -15,11 +18,13 @@ function Messages() {
   const { user } = useAuth();
   const socket = useSocket();
   const bottomRef = useRef(null);
+  const fileInputRef = useRef(null);
 
   const [conversations, setConversations] = useState([]);
   const [person, setPerson] = useState(null);
   const [messages, setMessages] = useState([]);
   const [text, setText] = useState('');
+  const [file, setFile] = useState(null); // the file chosen with the paperclip button
   const [sending, setSending] = useState(false);
   const [alert, setAlert] = useState(null);
 
@@ -52,6 +57,7 @@ function Messages() {
 
   useEffect(() => {
     setAlert(null);
+    setFile(null);
     loadThread();
   }, [loadThread]);
 
@@ -74,19 +80,37 @@ function Messages() {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
+  function chooseFile(e) {
+    const chosen = e.target.files[0];
+    e.target.value = ''; // lets the user pick the same file again later
+    if (!chosen) return;
+    const error = checkChatFile(chosen);
+    if (error) {
+      setAlert(error);
+      return;
+    }
+    setAlert(null);
+    setFile(chosen);
+  }
+
   async function send(e) {
     e.preventDefault();
     const trimmed = text.trim();
-    if (!trimmed) return;
+    if (!trimmed && !file) return; // nothing to send
     if (trimmed.length > 2000) {
       setAlert('Messages must be 2000 characters or fewer.');
       return;
     }
     setSending(true);
     try {
-      const res = await api.post(`/messages/${personId}`, { text: trimmed });
+      // FormData is needed to send a file. The text is sent with it as a caption.
+      const data = new FormData();
+      data.append('text', trimmed);
+      if (file) data.append('file', file);
+      const res = await api.post(`/messages/${personId}`, data);
       setMessages((list) => (list.some((m) => m._id === res.data.message._id) ? list : [...list, res.data.message]));
       setText('');
+      setFile(null);
       loadConversations();
     } catch (error) {
       setAlert(getErrorMessage(error));
@@ -120,7 +144,7 @@ function Messages() {
                     {c.unread > 0 && <span className="badge bg-danger rounded-pill">{c.unread}<span className="visually-hidden"> unread</span></span>}
                   </div>
                   <div className={`small text-truncate ${c.person._id === personId ? '' : 'text-secondary'}`}>
-                    {c.lastMessage ? c.lastMessage.text : 'No messages yet'}
+                    {!c.lastMessage ? 'No messages yet' : c.lastMessage.text || (c.lastMessage.attachment?.originalName ? `Sent a file: ${c.lastMessage.attachment.originalName}` : '')}
                   </div>
                 </button>
               ))}
@@ -148,7 +172,13 @@ function Messages() {
                     return (
                       <div key={m._id} className={`d-flex flex-column mb-2 ${mine ? 'align-items-end' : 'align-items-start'}`}>
                         <div className={`hp-bubble ${mine ? 'hp-bubble-me' : 'hp-bubble-them'}`}>
-                          <span className="visually-hidden">{mine ? 'You' : displayName(person)}: </span>{m.text}
+                          <span className="visually-hidden">{mine ? 'You' : displayName(person)}: </span>
+                          {m.attachment?.storedName && (
+                            <div className={m.text ? 'mb-2' : ''}>
+                              <ChatAttachment message={m} mine={mine} onError={setAlert} />
+                            </div>
+                          )}
+                          {m.text}
                         </div>
                         <span className="small text-secondary">{formatDateTime(m.createdAt)}</span>
                       </div>
@@ -156,13 +186,33 @@ function Messages() {
                   })}
                   <div ref={bottomRef}></div>
                 </div>
-                <form className="card-footer bg-white d-flex gap-2" onSubmit={send}>
-                  <label htmlFor="message-text" className="visually-hidden">Type a message</label>
-                  <input id="message-text" className="form-control" value={text} maxLength={2000} autoComplete="off"
-                    onChange={(e) => setText(e.target.value)} placeholder="Type a message..." />
-                  <button type="submit" className="btn btn-primary" disabled={sending || !text.trim()} aria-label="Send message">
-                    <i className="bi bi-send" aria-hidden="true"></i>
-                  </button>
+                <form className="card-footer bg-white" onSubmit={send}>
+                  {file && (
+                    <div className="d-flex align-items-center gap-2 border rounded p-2 mb-2 bg-light" aria-live="polite">
+                      <i className={`bi ${fileIcon(file.name)} fs-4 text-primary`} aria-hidden="true"></i>
+                      <div className="flex-grow-1 text-truncate">
+                        <div className="small fw-semibold text-truncate">{file.name}</div>
+                        <div className="small text-secondary">{formatFileSize(file.size)} · add a message below (optional)</div>
+                      </div>
+                      <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => setFile(null)} aria-label={`Remove ${file.name}`}>
+                        <i className="bi bi-x-lg" aria-hidden="true"></i>
+                      </button>
+                    </div>
+                  )}
+                  <div className="d-flex gap-2">
+                    <input ref={fileInputRef} id="message-file" type="file" className="d-none" accept={CHAT_ACCEPT} onChange={chooseFile} />
+                    <button type="button" className="btn btn-outline-secondary" onClick={() => fileInputRef.current.click()} disabled={sending}
+                      aria-label="Attach a file" title={`Attach an image or document (max ${CHAT_MAX_MB} MB)`}>
+                      <i className="bi bi-paperclip" aria-hidden="true"></i>
+                    </button>
+                    <label htmlFor="message-text" className="visually-hidden">Type a message</label>
+                    <input id="message-text" className="form-control" value={text} maxLength={2000} autoComplete="off"
+                      onChange={(e) => setText(e.target.value)} placeholder={file ? 'Add a message (optional)...' : 'Type a message...'} />
+                    <button type="submit" className="btn btn-primary" disabled={sending || (!text.trim() && !file)} aria-label="Send message">
+                      {sending ? <span className="spinner-border spinner-border-sm" aria-hidden="true"></span> : <i className="bi bi-send" aria-hidden="true"></i>}
+                    </button>
+                  </div>
+                  <div className="form-text">Attach images, PDF, Word, Excel, PowerPoint or text files (max {CHAT_MAX_MB} MB).</div>
                 </form>
               </>
             )}

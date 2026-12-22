@@ -6,7 +6,15 @@ const messageSchema = new mongoose.Schema(
     // from / to are the ids of a user or a doctor (one side is always a doctor)
     from: { type: mongoose.Schema.Types.ObjectId, required: true },
     to: { type: mongoose.Schema.Types.ObjectId, required: true },
-    text: { type: String, required: true, trim: true, maxlength: 2000 },
+    // text is optional when a file is attached (a message needs text, a file, or both)
+    text: { type: String, trim: true, maxlength: 2000, default: '' },
+    // An optional file sent with the message (stored in server/uploads/chat)
+    attachment: {
+      originalName: { type: String },
+      storedName: { type: String },
+      mimeType: { type: String },
+      size: { type: Number },
+    },
     read: { type: Boolean, default: false },
   },
   { timestamps: true }
