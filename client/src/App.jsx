@@ -26,6 +26,7 @@ import ResourceDetail from './pages/ResourceDetail';
 import ReadingList from './pages/ReadingList';
 import { ForumList, ForumThread } from './pages/Forum';
 import AdminLibrary from './pages/AdminLibrary';
+import Dashboard from './pages/Dashboard';
 import NotFound from './pages/NotFound';
 
 // Every protected page, with the roles that may open it (empty list = any logged-in role).
@@ -64,6 +65,8 @@ const PROTECTED_ROUTES = [
   { path: '/forum', element: <ForumList />, roles: [] },
   { path: '/forum/:id', element: <ForumThread />, roles: [] },
   { path: '/admin/library', element: <AdminLibrary />, roles: ['admin'] },
+  // Story 7 - personal dashboard
+  { path: '/dashboard', element: <Dashboard />, roles: ['user'] },
 ];
 
 function App() {

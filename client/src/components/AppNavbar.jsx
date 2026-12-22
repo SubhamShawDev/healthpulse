@@ -5,6 +5,7 @@ import NotificationBell from './NotificationBell';
 // Menu for each role. An item with "items" becomes a dropdown.
 const MENU_BY_ROLE = {
   user: [
+    { to: '/dashboard', label: 'Dashboard', icon: 'bi-speedometer2' },
     {
       label: 'My health',
       icon: 'bi-heart-pulse',

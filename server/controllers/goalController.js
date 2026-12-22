@@ -109,4 +109,4 @@ async function deleteGoal(req, res, next) {
   }
 }
 
-module.exports = { getGoals, createGoal, updateGoal, deleteGoal };
+module.exports = { getGoals, createGoal, updateGoal, deleteGoal, withProgress };

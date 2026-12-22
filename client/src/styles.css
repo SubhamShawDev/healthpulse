@@ -234,3 +234,8 @@ footer.hp-footer {
 
 /* ---------- Story 6: library ---------- */
 .hp-article p { line-height: 1.7; }
+
+/* ---------- Story 7: dashboard badges ---------- */
+.hp-badge-earned { background-color: rgba(255, 193, 7, 0.12); border-color: #ffc107 !important; }
+.hp-badge-earned .bi { color: #b8860b; }
+.hp-badge-locked { color: #6c757d; background-color: #f8f9fa; }

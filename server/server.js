@@ -28,6 +28,7 @@ const messageRoutes = require('./routes/messageRoutes');
 const resourceRoutes = require('./routes/resourceRoutes');
 const readingListRoutes = require('./routes/readingListRoutes');
 const forumRoutes = require('./routes/forumRoutes');
+const dashboardRoutes = require('./routes/dashboardRoutes');
 const { MEDIA_DIR } = require('./controllers/resourceController');
 
 const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
@@ -61,6 +62,7 @@ app.use('/api/messages', messageRoutes);
 app.use('/api/resources', resourceRoutes);
 app.use('/api/reading-list', readingListRoutes);
 app.use('/api/forum', forumRoutes);
+app.use('/api/dashboard', dashboardRoutes);
 // Library videos and podcasts are public health content, so they are served as plain files
 // (a <video> or <audio> tag cannot send a login token)
 app.use('/api/media/library', express.static(MEDIA_DIR));

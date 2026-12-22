@@ -50,6 +50,15 @@ const userSchema = new mongoose.Schema(
     adviceConsentAt: { type: Date, default: null },
     // Story 6: library interests and the personal reading list
     interests: [{ type: String }],
+    // Story 7: dashboard layout (visible widgets in order) and gamification
+    dashboardWidgets: { type: [String], default: undefined },
+    points: { type: Number, default: 0 },
+    badges: [
+      {
+        key: { type: String, required: true },
+        earnedAt: { type: Date, default: Date.now },
+      },
+    ],
     readingList: [
       {
         resource: { type: mongoose.Schema.Types.ObjectId, ref: 'Resource' },
