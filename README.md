@@ -16,7 +16,7 @@ A health and fitness management web application built with the MERN stack
 ```
 server/   Express API (MVC: models, controllers, routes, middleware, utils)
 client/   React app (Vite) with Bootstrap 5
-samples/  Example files for testing the profile import feature
+samples/  Example files for testing the profile and vital-sign import features
 ```
 
 ## Requirements
@@ -54,8 +54,22 @@ npm run dev
 
 Then open http://localhost:5173 in your browser.
 
-## Implemented so far
+## Features (all 7 user stories)
 
-- Step 0: Registration, login (JWT), roles, protected routes, admin user management
-- Story 1: Health profile - register with personal info, view/edit/save profile,
-  validation, unique email, import from JSON/CSV file
+| Story | Feature | Main pages |
+|-------|---------|------------|
+| 0 | Registration, JWT login, three roles, protected routes, admin approves doctors and manages users | /login, /register, /admin/users |
+| 1 | Health profile: personal info, edit/save, validation, unique email, import from JSON/CSV | /profile |
+| 2 | Fitness tracking: workouts with automatic calories, goals with progress, history with filters and charts, friends and family sharing | /fitness, /goals, /friends |
+| 3 | Vital signs: blood pressure, heart rate, weight, blood sugar, cholesterol; out-of-range alerts; graphs; CSV/JSON import; reminders | /vitals, /notifications |
+| 4 | Personalised recommendations (only with the user's consent), by category and priority, mark completed or ignored | /recommendations |
+| 5 | Doctors open time slots, users book only open slots, live chat and video call (Socket.io + WebRTC), share records and documents, doctor notes, reviews, reminders | /doctors, /appointments, /messages, /records, /doctor/slots, /doctor/patients |
+| 6 | Health library (articles, videos, podcasts) with search and filters, reading list, ratings, recommended resources, community forum; admin manages content and moderates | /library, /reading-list, /forum, /admin/library |
+| 7 | Customisable single-page dashboard: profile, fitness, vitals, goals, recommendations, appointments, alerts, progress graphs, news/friends feed, badges and points | /dashboard |
+
+## Notes
+
+- Live features (chat, notifications, video-call signalling) use Socket.io on the same port as the API.
+- Video calls connect browsers directly (WebRTC). They work on the same computer or local network.
+- Uploaded files are stored in server/uploads (not committed to Git).
+- The health library starts empty. Log in as the admin and use **Manage library** to add content.

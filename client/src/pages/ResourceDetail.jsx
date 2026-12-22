@@ -123,7 +123,7 @@ function ResourceDetail() {
             // eslint-disable-next-line jsx-a11y/media-has-caption
             <audio className="w-100 mb-3" controls preload="metadata" src={mediaUrl(resource)} aria-label={resource.title}></audio>
           )}
-          {resource.content && <div className="hp-article">{resource.content.split(/\n{2,}/).map((para, i) => <p key={i}>{para}</p>)}</div>}
+          {resource.content && <div className="hp-article">{resource.content.split(/(?:\r?\n\s*){2,}/).map((para, i) => <p key={i}>{para}</p>)}</div>}
 
           {resource.topics?.length > 0 && (
             <div className="d-flex flex-wrap gap-1 mt-3">
