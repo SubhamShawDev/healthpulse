@@ -37,7 +37,7 @@ const FEATURES = [
 
 const ROLE_HOME = {
   user: { to: '/profile', label: 'Go to my profile' },
-  doctor: { to: '/profile', label: 'Go to my profile' },
+  doctor: { to: '/appointments', label: 'Go to my appointments' },
   admin: { to: '/admin/users', label: 'Manage users and doctors' },
 };
 

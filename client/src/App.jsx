@@ -13,7 +13,46 @@ import FriendActivity from './pages/FriendActivity';
 import Vitals from './pages/Vitals';
 import Notifications from './pages/Notifications';
 import Recommendations from './pages/Recommendations';
+import Doctors from './pages/Doctors';
+import DoctorDetail from './pages/DoctorDetail';
+import Appointments from './pages/Appointments';
+import DoctorSlots from './pages/DoctorSlots';
+import Messages from './pages/Messages';
+import VideoCall from './pages/VideoCall';
+import MyRecords from './pages/MyRecords';
+import { DoctorPatientList, PatientRecords } from './pages/DoctorPatients';
 import NotFound from './pages/NotFound';
+
+// Every protected page, with the roles that may open it (empty list = any logged-in role).
+// Keeping them in one list makes it easy to see who can open what.
+const PROTECTED_ROUTES = [
+  { path: '/profile', element: <Profile />, roles: [] },
+  { path: '/notifications', element: <Notifications />, roles: [] },
+  // Admin
+  { path: '/admin/users', element: <AdminUsers />, roles: ['admin'] },
+  // Story 2
+  { path: '/fitness', element: <Fitness />, roles: ['user'] },
+  { path: '/goals', element: <Goals />, roles: ['user'] },
+  { path: '/friends', element: <Friends />, roles: ['user'] },
+  { path: '/friends/:friendId', element: <FriendActivity />, roles: ['user'] },
+  // Story 3
+  { path: '/vitals', element: <Vitals />, roles: ['user'] },
+  // Story 4
+  { path: '/recommendations', element: <Recommendations />, roles: ['user'] },
+  // Story 5 - users
+  { path: '/doctors', element: <Doctors />, roles: ['user'] },
+  { path: '/doctors/:id', element: <DoctorDetail />, roles: ['user'] },
+  { path: '/records', element: <MyRecords />, roles: ['user'] },
+  // Story 5 - users and doctors
+  { path: '/appointments', element: <Appointments />, roles: ['user', 'doctor'] },
+  { path: '/messages', element: <Messages />, roles: ['user', 'doctor'] },
+  { path: '/messages/:personId', element: <Messages />, roles: ['user', 'doctor'] },
+  { path: '/call/:appointmentId', element: <VideoCall />, roles: ['user', 'doctor'] },
+  // Story 5 - doctors
+  { path: '/doctor/slots', element: <DoctorSlots />, roles: ['doctor'] },
+  { path: '/doctor/patients', element: <DoctorPatientList />, roles: ['doctor'] },
+  { path: '/doctor/patients/:userId', element: <PatientRecords />, roles: ['doctor'] },
+];
 
 function App() {
   return (
@@ -28,78 +67,15 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
-          <Route
-            path="/profile"
-            element={
-              <ProtectedRoute>
-                <Profile />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/admin/users"
-            element={
-              <ProtectedRoute roles={['admin']}>
-                <AdminUsers />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/fitness"
-            element={
-              <ProtectedRoute roles={['user']}>
-                <Fitness />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/goals"
-            element={
-              <ProtectedRoute roles={['user']}>
-                <Goals />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/friends"
-            element={
-              <ProtectedRoute roles={['user']}>
-                <Friends />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/friends/:friendId"
-            element={
-              <ProtectedRoute roles={['user']}>
-                <FriendActivity />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/vitals"
-            element={
-              <ProtectedRoute roles={['user']}>
-                <Vitals />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/recommendations"
-            element={
-              <ProtectedRoute roles={['user']}>
-                <Recommendations />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/notifications"
-            element={
-              <ProtectedRoute>
-                <Notifications />
-              </ProtectedRoute>
-            }
-          />
+          {PROTECTED_ROUTES.map((route) => (
+            <Route
+              key={route.path}
+              path={route.path}
+              element={
+                <ProtectedRoute roles={route.roles.length ? route.roles : undefined}>{route.element}</ProtectedRoute>
+              }
+            />
+          ))}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

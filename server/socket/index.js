@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const registerCallHandlers = require('./callHandlers');
 
 // Sets up real-time communication with Socket.io.
 // Every browser tab connects with its login token; we check the token and put the
@@ -22,8 +23,8 @@ function setupSocket(io) {
 
   io.on('connection', (socket) => {
     socket.join(socket.data.user._id);
-    // Later stories register extra event handlers here (chat, video calls)
-    if (io.extraHandlers) io.extraHandlers.forEach((register) => register(io, socket));
+    // Video call signalling (Story 5). Chat messages are sent from messageController.
+    registerCallHandlers(io, socket);
   });
 }
 

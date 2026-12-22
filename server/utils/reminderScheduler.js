@@ -1,4 +1,5 @@
 const Reminder = require('../models/Reminder');
+const Appointment = require('../models/Appointment');
 const { VITAL_TYPES } = require('./vitals');
 const { notify } = require('./notify');
 
@@ -32,11 +33,42 @@ async function sendDueReminders() {
   return due.length;
 }
 
+// Story 5: reminds both people about appointments starting within the next hour
+async function sendAppointmentReminders() {
+  const soon = new Date(Date.now() + HOUR);
+  const due = await Appointment.find({ status: 'booked', reminderSent: false, startAt: { $gt: new Date(), $lte: soon } })
+    .populate('user', 'name')
+    .populate('doctor', 'name');
+  for (const appointment of due) {
+    const time = appointment.startAt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    const mode = appointment.mode === 'in-person' ? 'in-person visit' : appointment.mode === 'video' ? 'video call' : 'chat';
+    // eslint-disable-next-line no-await-in-loop
+    await notify(appointment.user._id, {
+      type: 'appointment',
+      title: 'Upcoming appointment',
+      message: `Your ${mode} with Dr. ${appointment.doctor.name} starts at ${time}.`,
+      link: '/appointments',
+    });
+    // eslint-disable-next-line no-await-in-loop
+    await notify(appointment.doctor._id, {
+      type: 'appointment',
+      title: 'Upcoming appointment',
+      message: `Your ${mode} with ${appointment.user.name} starts at ${time}.`,
+      link: '/appointments',
+    });
+    appointment.reminderSent = true;
+    // eslint-disable-next-line no-await-in-loop
+    await appointment.save();
+  }
+  return due.length;
+}
+
 function startReminderScheduler() {
   setInterval(() => {
     sendDueReminders().catch((error) => console.error('Reminder scheduler error:', error.message));
+    sendAppointmentReminders().catch((error) => console.error('Appointment reminder error:', error.message));
   }, CHECK_EVERY_MS);
   console.log('Reminder scheduler started (checks every minute).');
 }
 
-module.exports = { startReminderScheduler, sendDueReminders };
+module.exports = { startReminderScheduler, sendDueReminders, sendAppointmentReminders };

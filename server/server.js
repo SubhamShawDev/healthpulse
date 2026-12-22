@@ -19,6 +19,12 @@ const vitalRoutes = require('./routes/vitalRoutes');
 const reminderRoutes = require('./routes/reminderRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 const recommendationRoutes = require('./routes/recommendationRoutes');
+const doctorRoutes = require('./routes/doctorRoutes');
+const slotRoutes = require('./routes/slotRoutes');
+const appointmentRoutes = require('./routes/appointmentRoutes');
+const documentRoutes = require('./routes/documentRoutes');
+const shareRoutes = require('./routes/shareRoutes');
+const messageRoutes = require('./routes/messageRoutes');
 
 const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
 const app = express();
@@ -42,6 +48,12 @@ app.use('/api/vitals', vitalRoutes);
 app.use('/api/reminders', reminderRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/recommendations', recommendationRoutes);
+app.use('/api/doctors', doctorRoutes);
+app.use('/api/slots', slotRoutes);
+app.use('/api/appointments', appointmentRoutes);
+app.use('/api/documents', documentRoutes);
+app.use('/api/shares', shareRoutes);
+app.use('/api/messages', messageRoutes);
 
 // These two must come after all routes
 app.use(notFound);

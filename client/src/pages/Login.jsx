@@ -7,7 +7,7 @@ import FormInput from '../components/FormInput';
 import AlertMessage from '../components/AlertMessage';
 
 // Where each role goes after logging in (unless they were heading to a specific page)
-const HOME_BY_ROLE = { user: '/profile', doctor: '/profile', admin: '/admin/users' };
+const HOME_BY_ROLE = { user: '/profile', doctor: '/appointments', admin: '/admin/users' };
 
 function Login() {
   const { user, login } = useAuth();

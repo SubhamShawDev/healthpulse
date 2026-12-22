@@ -219,3 +219,15 @@ footer.hp-footer {
 .hp-rec-high { border-left: 4px solid #dc3545 !important; }
 .hp-rec-medium { border-left: 4px solid #ffc107 !important; }
 .hp-rec-low { border-left: 4px solid #6c757d !important; }
+
+/* ---------- Story 5: calendar, ratings, chat, video ---------- */
+.hp-calendar td { width: 14.28%; }
+.hp-calendar-has { background-color: rgba(11, 122, 117, 0.15); color: #0b7a75; font-weight: 600; }
+.hp-star-label { cursor: pointer; }
+.hp-star-label:focus-within { outline: 2px solid #0b7a75; border-radius: 4px; }
+.hp-chat-window { height: 55vh; overflow-y: auto; background: #f8fafb; }
+.hp-bubble { max-width: 75%; padding: 0.5rem 0.75rem; border-radius: 1rem; white-space: pre-wrap; word-break: break-word; }
+.hp-bubble-me { background: #0b7a75; color: #fff; margin-left: auto; border-bottom-right-radius: 0.25rem; }
+.hp-bubble-them { background: #fff; border: 1px solid #dee2e6; border-bottom-left-radius: 0.25rem; }
+.hp-video-remote { width: 100%; aspect-ratio: 16 / 9; background: #1f2d2c; border-radius: 0.75rem; object-fit: cover; }
+.hp-video-local { position: absolute; right: 1rem; bottom: 1rem; width: 28%; max-width: 220px; aspect-ratio: 4 / 3; background: #333; border: 2px solid #fff; border-radius: 0.5rem; object-fit: cover; }

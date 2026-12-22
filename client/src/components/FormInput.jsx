@@ -37,11 +37,16 @@ function FormInput({
     field = (
       <select className={`form-select ${error ? 'is-invalid' : ''}`} {...commonProps}>
         <option value="">{placeholder || 'Select...'}</option>
-        {options.map((option) => (
-          <option key={option} value={option}>
-            {option}
-          </option>
-        ))}
+        {options.map((option) => {
+          // An option can be a plain string or an object { value, label }
+          const optionValue = typeof option === 'object' ? option.value : option;
+          const optionLabel = typeof option === 'object' ? option.label : option;
+          return (
+            <option key={optionValue} value={optionValue}>
+              {optionLabel}
+            </option>
+          );
+        })}
       </select>
     );
   } else if (as === 'textarea') {
