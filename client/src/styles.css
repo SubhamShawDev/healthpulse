@@ -162,3 +162,37 @@ footer.hp-footer {
   color: var(--hp-muted);
   font-size: 0.875rem;
 }
+
+/* Icon colour variants for StatCard */
+.hp-icon-accent {
+  background-color: #fdece7;
+  color: var(--hp-accent);
+}
+
+.hp-icon-danger {
+  background-color: #f8e1e4;
+  color: #b02a37;
+}
+
+.hp-icon-warning {
+  background-color: #fff3cd;
+  color: #997404;
+}
+
+/* Pills used as tabs */
+.nav-pills .nav-link.active {
+  background-color: var(--hp-primary);
+}
+
+.nav-pills .nav-link {
+  color: var(--hp-primary-dark);
+}
+
+.page-item.active .page-link {
+  background-color: var(--hp-primary);
+  border-color: var(--hp-primary);
+}
+
+.page-link {
+  color: var(--hp-primary);
+}

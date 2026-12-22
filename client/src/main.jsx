@@ -8,6 +8,8 @@ import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 // Our own theme - loaded last so it can adjust Bootstrap
 import './styles.css';
+// Registers the Chart.js parts used by our charts (only needs to happen once)
+import './components/charts/chartSetup';
 
 import App from './App';
 import { AuthProvider } from './context/AuthContext';

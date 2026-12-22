@@ -43,6 +43,9 @@ const userSchema = new mongoose.Schema(
     medicalConditions: { type: [String], default: [] },
     noKnownConditions: { type: Boolean, default: false },
 
+    // Story 2: whether accepted friends and family can see this user's workouts
+    shareWorkouts: { type: Boolean, default: true },
+
     doctorProfile: { type: doctorProfileSchema, default: undefined },
   },
   { timestamps: true }

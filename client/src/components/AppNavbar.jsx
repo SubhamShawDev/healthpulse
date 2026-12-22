@@ -3,7 +3,11 @@ import { useAuth } from '../context/AuthContext';
 
 // Links shown for each role. New stories will add their pages here.
 const LINKS_BY_ROLE = {
-  user: [{ to: '/profile', label: 'My Profile', icon: 'bi-person-vcard' }],
+  user: [
+    { to: '/fitness', label: 'Fitness', icon: 'bi-activity' },
+    { to: '/goals', label: 'Goals', icon: 'bi-bullseye' },
+    { to: '/friends', label: 'Friends', icon: 'bi-people' },
+  ],
   doctor: [{ to: '/profile', label: 'My Profile', icon: 'bi-person-vcard' }],
   admin: [{ to: '/admin/users', label: 'Manage Users', icon: 'bi-people' }],
 };

@@ -6,6 +6,10 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import Profile from './pages/Profile';
 import AdminUsers from './pages/AdminUsers';
+import Fitness from './pages/Fitness';
+import Goals from './pages/Goals';
+import Friends from './pages/Friends';
+import FriendActivity from './pages/FriendActivity';
 import NotFound from './pages/NotFound';
 
 function App() {
@@ -34,6 +38,38 @@ function App() {
             element={
               <ProtectedRoute roles={['admin']}>
                 <AdminUsers />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/fitness"
+            element={
+              <ProtectedRoute roles={['user']}>
+                <Fitness />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/goals"
+            element={
+              <ProtectedRoute roles={['user']}>
+                <Goals />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/friends"
+            element={
+              <ProtectedRoute roles={['user']}>
+                <Friends />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/friends/:friendId"
+            element={
+              <ProtectedRoute roles={['user']}>
+                <FriendActivity />
               </ProtectedRoute>
             }
           />

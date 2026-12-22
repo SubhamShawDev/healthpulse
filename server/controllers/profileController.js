@@ -73,4 +73,22 @@ async function updateProfile(req, res, next) {
   }
 }
 
-module.exports = { getProfile, updateProfile };
+// PUT /api/profile/sharing   body: { shareWorkouts: true | false }
+// Story 2: lets a user decide whether friends and family can see their workouts
+async function updateSharing(req, res, next) {
+  try {
+    if (typeof req.body.shareWorkouts !== 'boolean') {
+      return res.status(400).json({ success: false, message: 'shareWorkouts must be true or false.' });
+    }
+    req.user.shareWorkouts = req.body.shareWorkouts;
+    await req.user.save();
+    const message = req.user.shareWorkouts
+      ? 'Your friends and family can now see your workouts.'
+      : 'Your workouts are now private.';
+    res.json({ success: true, message, user: req.user });
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = { getProfile, updateProfile, updateSharing };

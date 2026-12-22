@@ -7,6 +7,9 @@ const { notFound, errorHandler } = require('./middleware/errorMiddleware');
 const authRoutes = require('./routes/authRoutes');
 const profileRoutes = require('./routes/profileRoutes');
 const adminRoutes = require('./routes/adminRoutes');
+const workoutRoutes = require('./routes/workoutRoutes');
+const goalRoutes = require('./routes/goalRoutes');
+const connectionRoutes = require('./routes/connectionRoutes');
 
 const app = express();
 
@@ -22,6 +25,9 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/profile', profileRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/workouts', workoutRoutes);
+app.use('/api/goals', goalRoutes);
+app.use('/api/connections', connectionRoutes);
 
 // These two must come after all routes
 app.use(notFound);

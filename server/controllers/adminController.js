@@ -1,4 +1,5 @@
 const User = require('../models/User');
+const deleteUserData = require('../utils/deleteUserData');
 
 // Makes user-typed search text safe to use inside a regular expression
 function escapeRegex(text) {
@@ -84,6 +85,7 @@ async function deleteUser(req, res, next) {
       return res.status(400).json({ success: false, message: 'Admin accounts cannot be deleted.' });
     }
 
+    await deleteUserData(user._id); // remove their workouts, goals, connections, etc.
     await user.deleteOne();
     res.json({ success: true, message: `${user.name}'s account has been deleted.` });
   } catch (error) {
