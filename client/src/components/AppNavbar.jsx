@@ -25,6 +25,15 @@ const MENU_BY_ROLE = {
         { to: '/records', label: 'My records', icon: 'bi-folder2-open' },
       ],
     },
+    {
+      label: 'Learn',
+      icon: 'bi-book',
+      items: [
+        { to: '/library', label: 'Health library', icon: 'bi-book' },
+        { to: '/reading-list', label: 'My reading list', icon: 'bi-bookmarks' },
+        { to: '/forum', label: 'Community forum', icon: 'bi-chat-square-text' },
+      ],
+    },
     { to: '/friends', label: 'Friends', icon: 'bi-people' },
   ],
   doctor: [
@@ -32,8 +41,20 @@ const MENU_BY_ROLE = {
     { to: '/doctor/slots', label: 'My slots', icon: 'bi-calendar-plus' },
     { to: '/doctor/patients', label: 'Patient records', icon: 'bi-folder2-open' },
     { to: '/messages', label: 'Messages', icon: 'bi-chat-dots' },
+    {
+      label: 'Learn',
+      icon: 'bi-book',
+      items: [
+        { to: '/library', label: 'Health library', icon: 'bi-book' },
+        { to: '/forum', label: 'Community forum', icon: 'bi-chat-square-text' },
+      ],
+    },
   ],
-  admin: [{ to: '/admin/users', label: 'Manage users', icon: 'bi-people' }],
+  admin: [
+    { to: '/admin/users', label: 'Manage users', icon: 'bi-people' },
+    { to: '/admin/library', label: 'Manage library', icon: 'bi-book' },
+    { to: '/forum', label: 'Moderate forum', icon: 'bi-shield-check' },
+  ],
 };
 
 const ROLE_LABELS = { user: 'User', doctor: 'Doctor', admin: 'Admin' };

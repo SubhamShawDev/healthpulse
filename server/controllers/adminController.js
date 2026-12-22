@@ -1,4 +1,5 @@
 const User = require('../models/User');
+const { notify } = require('../utils/notify');
 const deleteUserData = require('../utils/deleteUserData');
 
 // Makes user-typed search text safe to use inside a regular expression
@@ -69,6 +70,14 @@ async function updateDoctorApproval(req, res, next) {
 
     doctor.doctorProfile.approvalStatus = status;
     await doctor.save();
+    await notify(doctor._id, {
+      type: 'system',
+      title: status === 'approved' ? 'Your doctor account is approved' : 'Doctor account update',
+      message: status === 'approved'
+        ? 'Patients can now find you in the directory. Open your first time slots to start receiving bookings.'
+        : `Your doctor account has been marked as ${status}. Please contact the administrator for details.`,
+      link: status === 'approved' ? '/doctor/slots' : '/profile',
+    });
 
     res.json({ success: true, message: `Dr. ${doctor.name} has been marked as ${status}.`, user: doctor });
   } catch (error) {

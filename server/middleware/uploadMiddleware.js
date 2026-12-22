@@ -49,4 +49,23 @@ const documentUpload = handleUpload(
   5
 );
 
-module.exports = { createUpload, handleUpload, documentUpload };
+// Admin uploads for the library: videos (MP4 / WebM) and podcasts (MP3 / WAV / OGG), up to 50 MB
+const libraryUpload = handleUpload(
+  createUpload({
+    folder: 'library',
+    allowed: {
+      'video/mp4': '.mp4',
+      'video/webm': '.webm',
+      'audio/mpeg': '.mp3',
+      'audio/mp3': '.mp3',
+      'audio/wav': '.wav',
+      'audio/x-wav': '.wav',
+      'audio/ogg': '.ogg',
+    },
+    maxSizeMb: 50,
+  }),
+  'file',
+  50
+);
+
+module.exports = { createUpload, handleUpload, documentUpload, libraryUpload };

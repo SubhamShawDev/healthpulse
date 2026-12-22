@@ -21,6 +21,11 @@ import Messages from './pages/Messages';
 import VideoCall from './pages/VideoCall';
 import MyRecords from './pages/MyRecords';
 import { DoctorPatientList, PatientRecords } from './pages/DoctorPatients';
+import Library from './pages/Library';
+import ResourceDetail from './pages/ResourceDetail';
+import ReadingList from './pages/ReadingList';
+import { ForumList, ForumThread } from './pages/Forum';
+import AdminLibrary from './pages/AdminLibrary';
 import NotFound from './pages/NotFound';
 
 // Every protected page, with the roles that may open it (empty list = any logged-in role).
@@ -52,6 +57,13 @@ const PROTECTED_ROUTES = [
   { path: '/doctor/slots', element: <DoctorSlots />, roles: ['doctor'] },
   { path: '/doctor/patients', element: <DoctorPatientList />, roles: ['doctor'] },
   { path: '/doctor/patients/:userId', element: <PatientRecords />, roles: ['doctor'] },
+  // Story 6 - library and forum (everyone can read; the admin manages)
+  { path: '/library', element: <Library />, roles: [] },
+  { path: '/library/:id', element: <ResourceDetail />, roles: [] },
+  { path: '/reading-list', element: <ReadingList />, roles: ['user', 'doctor'] },
+  { path: '/forum', element: <ForumList />, roles: [] },
+  { path: '/forum/:id', element: <ForumThread />, roles: [] },
+  { path: '/admin/library', element: <AdminLibrary />, roles: ['admin'] },
 ];
 
 function App() {

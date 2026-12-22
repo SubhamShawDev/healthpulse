@@ -48,6 +48,15 @@ const userSchema = new mongoose.Schema(
     // Story 4: personalised recommendations are only created after the user agrees
     adviceConsent: { type: Boolean, default: false },
     adviceConsentAt: { type: Date, default: null },
+    // Story 6: library interests and the personal reading list
+    interests: [{ type: String }],
+    readingList: [
+      {
+        resource: { type: mongoose.Schema.Types.ObjectId, ref: 'Resource' },
+        addedAt: { type: Date, default: Date.now },
+        completed: { type: Boolean, default: false },
+      },
+    ],
 
     doctorProfile: { type: doctorProfileSchema, default: undefined },
   },

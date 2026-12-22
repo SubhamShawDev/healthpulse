@@ -13,6 +13,8 @@ const Message = require('../models/Message');
 const Document = require('../models/Document');
 const DataShare = require('../models/DataShare');
 const DoctorReview = require('../models/DoctorReview');
+const Resource = require('../models/Resource');
+const ForumPost = require('../models/ForumPost');
 const { UPLOAD_DIR } = require('../controllers/documentController');
 
 // Removes everything that belongs to a user, so no orphaned data stays in MongoDB
@@ -40,6 +42,16 @@ async function deleteUserData(userId) {
   const documents = await Document.find({ user: userId });
   documents.forEach((doc) => fs.unlink(path.join(UPLOAD_DIR, doc.storedName), () => {}));
   await Document.deleteMany({ user: userId });
+  // Story 6: forum posts and replies, library reviews (ratings are recalculated)
+  await ForumPost.deleteMany({ author: userId });
+  await ForumPost.updateMany({}, { $pull: { replies: { author: userId } } });
+  const reviewed = await Resource.find({ 'reviews.user': userId });
+  for (const resource of reviewed) {
+    resource.reviews = resource.reviews.filter((r) => String(r.user) !== String(userId));
+    resource.updateRating();
+    // eslint-disable-next-line no-await-in-loop
+    await resource.save();
+  }
 }
 
 module.exports = deleteUserData;
