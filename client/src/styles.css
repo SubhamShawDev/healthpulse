@@ -196,3 +196,21 @@ footer.hp-footer {
 .page-link {
   color: var(--hp-primary);
 }
+
+/* ---------- Story 3: notifications ---------- */
+.hp-notification-menu {
+  width: 360px;
+  max-width: 90vw;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+.hp-unread {
+  background-color: rgba(11, 122, 117, 0.08);
+}
+.hp-navbar .nav-link.btn-link {
+  color: rgba(255, 255, 255, 0.9);
+}
+.hp-navbar .nav-link.btn-link:hover,
+.hp-navbar .nav-link.btn-link:focus-visible {
+  color: #fff;
+}

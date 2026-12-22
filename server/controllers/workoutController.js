@@ -2,6 +2,7 @@ const Workout = require('../models/Workout');
 const Connection = require('../models/Connection');
 const User = require('../models/User');
 const { ACTIVITY_TYPES, INTENSITIES, calculateCalories, validateWorkout } = require('../utils/fitness');
+const { notify } = require('../utils/notify');
 const { isValidDateString, toDate, toDateString, addDays, daysBetween, todayString } = require('../utils/dateUtils');
 
 const SORT_OPTIONS = {
@@ -292,6 +293,12 @@ async function cheerWorkout(req, res, next) {
 
     workout.cheers.push({ user: req.user._id, message });
     await workout.save();
+    await notify(owner._id, {
+      type: 'cheer',
+      title: `${req.user.name} cheered your workout`,
+      message: `"${message}" - on your ${workout.activityType.toLowerCase()} workout.`,
+      link: '/fitness',
+    });
     await workout.populate('cheers.user', 'name');
 
     res.status(201).json({ success: true, message: `Your encouragement was sent to ${owner.name}.`, workout });

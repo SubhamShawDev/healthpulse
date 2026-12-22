@@ -1,11 +1,13 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import NotificationBell from './NotificationBell';
 
 // Links shown for each role. New stories will add their pages here.
 const LINKS_BY_ROLE = {
   user: [
     { to: '/fitness', label: 'Fitness', icon: 'bi-activity' },
     { to: '/goals', label: 'Goals', icon: 'bi-bullseye' },
+    { to: '/vitals', label: 'Vitals', icon: 'bi-heart-pulse' },
     { to: '/friends', label: 'Friends', icon: 'bi-people' },
   ],
   doctor: [{ to: '/profile', label: 'My Profile', icon: 'bi-person-vcard' }],
@@ -78,6 +80,11 @@ function AppNavbar() {
               </>
             )}
 
+            {user && (
+              <li className="nav-item">
+                <NotificationBell />
+              </li>
+            )}
             {user && (
               <li className="nav-item dropdown">
                 <button

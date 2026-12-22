@@ -1,0 +1,6 @@
+type,systolic,diastolic,value,context,recordedAt
+bloodPressure,122,79,,,2026-12-20T08:00:00
+heartRate,,,68,,2026-12-20T08:05:00
+weight,,,64.5,,2026-12-20T08:10:00
+bloodSugar,,,92,fasting,2026-12-21T07:30:00
+cholesterol,,,185,,2026-12-21T09:00:00

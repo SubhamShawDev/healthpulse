@@ -9,6 +9,8 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': 'http://localhost:5000',
+      // Socket.io (live notifications, chat and video calls) uses WebSockets
+      '/socket.io': { target: 'http://localhost:5000', ws: true },
     },
   },
 });

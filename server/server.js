@@ -1,8 +1,13 @@
 require('dotenv').config();
+const http = require('http');
 const express = require('express');
 const cors = require('cors');
+const { Server } = require('socket.io');
 const connectDB = require('./config/db');
 const { notFound, errorHandler } = require('./middleware/errorMiddleware');
+const setupSocket = require('./socket');
+const { setSocketServer } = require('./utils/notify');
+const { startReminderScheduler } = require('./utils/reminderScheduler');
 
 const authRoutes = require('./routes/authRoutes');
 const profileRoutes = require('./routes/profileRoutes');
@@ -10,12 +15,16 @@ const adminRoutes = require('./routes/adminRoutes');
 const workoutRoutes = require('./routes/workoutRoutes');
 const goalRoutes = require('./routes/goalRoutes');
 const connectionRoutes = require('./routes/connectionRoutes');
+const vitalRoutes = require('./routes/vitalRoutes');
+const reminderRoutes = require('./routes/reminderRoutes');
+const notificationRoutes = require('./routes/notificationRoutes');
 
+const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
 const app = express();
 
 // Allow the React app to call this API and read JSON request bodies
-app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }));
-app.use(express.json({ limit: '1mb' }));
+app.use(cors({ origin: CLIENT_URL }));
+app.use(express.json({ limit: '2mb' }));
 
 // Simple check that the API is running
 app.get('/api/health', (req, res) => {
@@ -28,14 +37,24 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/workouts', workoutRoutes);
 app.use('/api/goals', goalRoutes);
 app.use('/api/connections', connectionRoutes);
+app.use('/api/vitals', vitalRoutes);
+app.use('/api/reminders', reminderRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 // These two must come after all routes
 app.use(notFound);
 app.use(errorHandler);
 
+// Express and Socket.io share one HTTP server (and one port)
+const httpServer = http.createServer(app);
+const io = new Server(httpServer, { cors: { origin: CLIENT_URL } });
+setupSocket(io);
+setSocketServer(io);
+
 const PORT = process.env.PORT || 5000;
 
 // Connect to MongoDB first, then start listening for requests
 connectDB().then(() => {
-  app.listen(PORT, () => console.log(`Healthpulse API running on http://localhost:${PORT}`));
+  httpServer.listen(PORT, () => console.log(`Healthpulse API running on http://localhost:${PORT}`));
+  startReminderScheduler();
 });

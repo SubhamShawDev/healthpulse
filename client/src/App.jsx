@@ -10,6 +10,8 @@ import Fitness from './pages/Fitness';
 import Goals from './pages/Goals';
 import Friends from './pages/Friends';
 import FriendActivity from './pages/FriendActivity';
+import Vitals from './pages/Vitals';
+import Notifications from './pages/Notifications';
 import NotFound from './pages/NotFound';
 
 function App() {
@@ -70,6 +72,22 @@ function App() {
             element={
               <ProtectedRoute roles={['user']}>
                 <FriendActivity />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/vitals"
+            element={
+              <ProtectedRoute roles={['user']}>
+                <Vitals />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/notifications"
+            element={
+              <ProtectedRoute>
+                <Notifications />
               </ProtectedRoute>
             }
           />

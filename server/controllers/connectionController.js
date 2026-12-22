@@ -2,6 +2,7 @@ const Connection = require('../models/Connection');
 const User = require('../models/User');
 const Workout = require('../models/Workout');
 const { validateEmail } = require('../utils/validators');
+const { notify } = require('../utils/notify');
 const { toDate, todayString, addDays } = require('../utils/dateUtils');
 
 // Finds an accepted connection between two users (in either direction)
@@ -94,6 +95,12 @@ async function sendRequest(req, res, next) {
     }
 
     await Connection.create({ requester: req.user._id, recipient: other._id, relationship });
+    await notify(other._id, {
+      type: 'friend_request',
+      title: 'New connection request',
+      message: `${req.user.name} wants to connect with you as ${relationship.toLowerCase()}.`,
+      link: '/friends',
+    });
     res.status(201).json({ success: true, message: `Request sent to ${other.name}.` });
   } catch (error) {
     next(error);
@@ -111,6 +118,14 @@ async function acceptRequest(req, res, next) {
 
     connection.status = 'accepted';
     await connection.save();
+    if (connection.requester) {
+      await notify(connection.requester._id, {
+        type: 'friend_accepted',
+        title: 'Request accepted',
+        message: `${req.user.name} accepted your connection request.`,
+        link: '/friends',
+      });
+    }
     const name = connection.requester ? connection.requester.name : 'your new connection';
     res.json({ success: true, message: `You are now connected with ${name}.` });
   } catch (error) {
