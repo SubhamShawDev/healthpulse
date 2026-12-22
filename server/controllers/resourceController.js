@@ -3,6 +3,8 @@ const path = require('path');
 const mongoose = require('mongoose');
 const Resource = require('../models/Resource');
 const User = require('../models/User');
+const Doctor = require('../models/Doctor');
+const { modelNameOf } = require('../utils/accounts');
 const Vital = require('../models/Vital');
 const { RESOURCE_TYPES, LIBRARY_CATEGORIES } = require('../utils/library');
 const { detectConditions } = require('../utils/recommendationEngine');
@@ -151,7 +153,7 @@ async function saveReview(req, res, next) {
       existing.rating = rating;
       existing.comment = comment;
     } else {
-      resource.reviews.push({ user: req.user._id, rating, comment });
+      resource.reviews.push({ user: req.user._id, userModel: modelNameOf(req.user), rating, comment });
     }
     resource.updateRating();
     await resource.save();
@@ -186,7 +188,9 @@ async function deleteReview(req, res, next) {
 // GET /api/reading-list
 async function getReadingList(req, res, next) {
   try {
-    const user = await User.findById(req.user._id).populate('readingList.resource');
+    // req.user may be a patient (User) or a doctor (Doctor) - both have a reading list
+    const AccountModel = req.user.role === 'doctor' ? Doctor : User;
+    const user = await AccountModel.findById(req.user._id).populate('readingList.resource');
     // Skip items whose resource was deleted by the admin
     const items = user.readingList
       .filter((item) => item.resource)
@@ -379,6 +383,7 @@ async function deleteResource(req, res, next) {
     if (!resource) return res.status(404).json({ success: false, message: 'Resource not found.' });
     removeMedia(resource.media);
     await User.updateMany({}, { $pull: { readingList: { resource: resource._id } } });
+    await Doctor.updateMany({}, { $pull: { readingList: { resource: resource._id } } });
     return res.json({ success: true, message: 'Resource deleted.' });
   } catch (error) {
     return next(error);

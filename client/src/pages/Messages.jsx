@@ -139,7 +139,7 @@ function Messages() {
                   <Link to="/messages" className="btn btn-sm btn-link d-md-none" aria-label="Back to conversations"><i className="bi bi-arrow-left" aria-hidden="true"></i></Link>
                   <i className="bi bi-lock-fill text-success" aria-hidden="true"></i>
                   <span className="fw-semibold">{displayName(person)}</span>
-                  {person.doctorProfile?.specialization && <span className="small text-secondary">· {person.doctorProfile.specialization}</span>}
+                  {person.specialization && <span className="small text-secondary">· {person.specialization}</span>}
                 </div>
                 <div className="card-body hp-chat-window" role="log" aria-live="polite" aria-label={`Conversation with ${displayName(person)}`}>
                   {messages.length === 0 && <p className="text-secondary text-center small">No messages yet. Say hello!</p>}

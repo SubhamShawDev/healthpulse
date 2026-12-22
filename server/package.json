@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js",
-    "seed:admin": "node seedAdmin.js"
+    "seed:admin": "node seedAdmin.js",
+    "migrate:doctors": "node migrateDoctors.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",

@@ -3,8 +3,9 @@ const mongoose = require('mongoose');
 // A secure chat message between a user and a doctor they have an appointment with
 const messageSchema = new mongoose.Schema(
   {
-    from: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-    to: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    // from / to are the ids of a user or a doctor (one side is always a doctor)
+    from: { type: mongoose.Schema.Types.ObjectId, required: true },
+    to: { type: mongoose.Schema.Types.ObjectId, required: true },
     text: { type: String, required: true, trim: true, maxlength: 2000 },
     read: { type: Boolean, default: false },
   },

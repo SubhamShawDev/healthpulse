@@ -5,7 +5,10 @@ const { RESOURCE_TYPES, LIBRARY_CATEGORIES } = require('../utils/library');
 // Ratings and reviews from users are stored inside the resource.
 const reviewSchema = new mongoose.Schema(
   {
-    user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    // Inside an array, refPath must be the full path from the resource: 'reviews.userModel'
+    user: { type: mongoose.Schema.Types.ObjectId, refPath: 'reviews.userModel', required: true },
+    // 'User' or 'Doctor' - tells populate() which collection the reviewer is in
+    userModel: { type: String, enum: ['User', 'Doctor'], default: 'User' },
     rating: { type: Number, required: true, min: 1, max: 5 },
     comment: { type: String, trim: true, maxlength: 500, default: '' },
   },

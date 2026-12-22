@@ -2,7 +2,7 @@ const Appointment = require('../models/Appointment');
 
 // Doctors are only "compatible" (visible and bookable) when an admin has approved them
 function isApprovedDoctor(user) {
-  return Boolean(user && user.role === 'doctor' && user.isActive && user.doctorProfile && user.doctorProfile.approvalStatus === 'approved');
+  return Boolean(user && user.role === 'doctor' && user.isActive && user.approvalStatus === 'approved');
 }
 
 // A user and a doctor may message, call and share records only when they have

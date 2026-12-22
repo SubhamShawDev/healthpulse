@@ -122,14 +122,14 @@ function DoctorDetail() {
           <div className="card hp-card mb-4">
             <div className="card-body">
               <h1 className="h4 fw-bold mb-1">Dr. {doctor.name}</h1>
-              <p className="text-secondary mb-2">{doctor.doctorProfile.specialization}</p>
+              <p className="text-secondary mb-2">{doctor.specialization}</p>
               <p className="mb-2"><StarRating value={doctor.rating.average} />{' '}
                 {doctor.rating.count > 0 ? `${doctor.rating.average} / 5 (${doctor.rating.count})` : 'No reviews yet'}</p>
               <dl className="small mb-0">
-                <dt>Qualification</dt><dd>{doctor.doctorProfile.qualification}</dd>
-                <dt>Experience</dt><dd>{doctor.doctorProfile.experienceYears} years</dd>
-                <dt>Clinic address</dt><dd>{doctor.doctorProfile.clinicAddress}</dd>
-                {doctor.doctorProfile.about && (<><dt>About</dt><dd className="mb-0">{doctor.doctorProfile.about}</dd></>)}
+                <dt>Qualification</dt><dd>{doctor.qualification}</dd>
+                <dt>Experience</dt><dd>{doctor.experienceYears} years</dd>
+                <dt>Clinic address</dt><dd>{doctor.clinicAddress}</dd>
+                {doctor.about && (<><dt>About</dt><dd className="mb-0">{doctor.about}</dd></>)}
               </dl>
             </div>
           </div>
@@ -226,7 +226,7 @@ function DoctorDetail() {
                 <div className="fw-semibold">Dr. {doctor.name}</div>
                 <div>{formatDay(slot.startAt)}, {formatTime(slot.startAt)}–{formatTime(slot.endAt)}</div>
                 <div><i className={`bi ${MODES[slot.mode].icon} me-1`} aria-hidden="true"></i>{MODES[slot.mode].label}
-                  {slot.mode === 'in-person' && ` at ${doctor.doctorProfile.clinicAddress}`}</div>
+                  {slot.mode === 'in-person' && ` at ${doctor.clinicAddress}`}</div>
               </div>
               <FormInput label="Reason for the consultation" name="reason" as="textarea" rows="3" maxLength={500} value={reason}
                 onChange={(e) => { setReason(e.target.value); setErrors({ ...errors, reason: undefined }); }}

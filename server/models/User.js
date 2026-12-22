@@ -1,24 +1,9 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
-const { GENDERS, SPECIALIZATIONS, LIMITS } = require('../utils/validators');
+const { GENDERS, LIMITS } = require('../utils/validators');
 
-// Extra details that only doctor accounts have.
-// approvalStatus decides whether users can see and book this doctor (admin approves).
-const doctorProfileSchema = new mongoose.Schema(
-  {
-    specialization: { type: String, enum: SPECIALIZATIONS, required: true },
-    qualification: { type: String, trim: true, required: true, maxlength: 100 },
-    experienceYears: { type: Number, min: 0, max: LIMITS.experienceYears.max, required: true },
-    clinicAddress: { type: String, trim: true, required: true, maxlength: 200 },
-    about: { type: String, trim: true, maxlength: 500, default: '' },
-    approvalStatus: {
-      type: String,
-      enum: ['pending', 'approved', 'rejected'],
-      default: 'pending',
-    },
-  },
-  { _id: false }
-);
+// Patients (role "user") and the admin (role "admin") are stored here.
+// Doctors have their own model and collection: see Doctor.js.
 
 const userSchema = new mongoose.Schema(
   {
@@ -32,7 +17,7 @@ const userSchema = new mongoose.Schema(
     },
     // select: false means the password hash is never returned unless we ask for it
     password: { type: String, required: true, select: false },
-    role: { type: String, enum: ['user', 'doctor', 'admin'], default: 'user' },
+    role: { type: String, enum: ['user', 'admin'], default: 'user' },
     isActive: { type: Boolean, default: true },
 
     // Personal health information (Story 1) - filled in by "user" accounts
@@ -66,8 +51,6 @@ const userSchema = new mongoose.Schema(
         completed: { type: Boolean, default: false },
       },
     ],
-
-    doctorProfile: { type: doctorProfileSchema, default: undefined },
   },
   { timestamps: true }
 );

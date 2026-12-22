@@ -7,7 +7,7 @@ const DATA_TYPES = ['profile', 'vitals', 'workouts'];
 const dataShareSchema = new mongoose.Schema(
   {
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-    doctor: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    doctor: { type: mongoose.Schema.Types.ObjectId, ref: 'Doctor', required: true },
     dataTypes: [{ type: String, enum: DATA_TYPES }],
     documents: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Document' }],
     note: { type: String, trim: true, maxlength: 500, default: '' },

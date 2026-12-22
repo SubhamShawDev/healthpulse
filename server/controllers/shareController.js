@@ -3,6 +3,7 @@ const DataShare = require('../models/DataShare');
 const { DATA_TYPES } = require('../models/DataShare');
 const Document = require('../models/Document');
 const User = require('../models/User');
+const Doctor = require('../models/Doctor');
 const Vital = require('../models/Vital');
 const Workout = require('../models/Workout');
 const Appointment = require('../models/Appointment');
@@ -15,10 +16,10 @@ const { notify } = require('../utils/notify');
 async function getMyShares(req, res, next) {
   try {
     const shares = await DataShare.find({ user: req.user._id })
-      .populate('doctor', 'name doctorProfile.specialization')
+      .populate('doctor', 'name specialization')
       .populate('documents', 'title originalName');
     const doctorIds = await Appointment.distinct('doctor', { user: req.user._id, status: { $ne: 'cancelled' } });
-    const doctors = await User.find({ _id: { $in: doctorIds } }).select('name doctorProfile.specialization');
+    const doctors = await Doctor.find({ _id: { $in: doctorIds } }).select('name specialization');
     res.json({ success: true, shares, doctors });
   } catch (error) {
     next(error);

@@ -1,5 +1,7 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const Doctor = require('../models/Doctor');
+const { findAccountByEmail, isEmailTaken } = require('../utils/accounts');
 const { validateRegistration, validateEmail, cleanConditions } = require('../utils/validators');
 
 // Creates a login token that contains the user's id
@@ -20,10 +22,9 @@ async function register(req, res, next) {
       return res.status(400).json({ success: false, message: 'Please correct the highlighted fields.', errors });
     }
 
-    // 2. One account per email address
+    // 2. One account per email address (checked in both the users and doctors collections)
     const email = data.email.trim().toLowerCase();
-    const existing = await User.findOne({ email });
-    if (existing) {
+    if (await isEmailTaken(email)) {
       return res.status(409).json({
         success: false,
         message: 'An account with this email already exists.',
@@ -31,33 +32,35 @@ async function register(req, res, next) {
       });
     }
 
-    // 3. Build the new account. Only "user" and "doctor" can register - never "admin".
-    const newUser = {
-      name: data.name.trim(),
-      email,
-      password: data.password,
-      role: data.role,
-    };
-
-    if (data.role === 'user') {
-      newUser.age = Number(data.age);
-      newUser.gender = data.gender;
-      newUser.height = Number(data.height);
-      newUser.weight = Number(data.weight);
-      newUser.medicalConditions = cleanConditions(data.medicalConditions);
-      newUser.noKnownConditions = data.noKnownConditions === true;
-    } else {
-      newUser.doctorProfile = {
+    // 3. Create the account. Only "user" and "doctor" can register - never "admin".
+    //    Patients are saved in the users collection, doctors in the doctors collection.
+    let user;
+    if (data.role === 'doctor') {
+      user = await Doctor.create({
+        name: data.name.trim(),
+        email,
+        password: data.password,
         specialization: data.specialization,
         qualification: data.qualification.trim(),
         experienceYears: Number(data.experienceYears),
         clinicAddress: data.clinicAddress.trim(),
         about: (data.about || '').trim(),
         approvalStatus: 'pending', // an admin must approve every new doctor
-      };
+      });
+    } else {
+      user = await User.create({
+        name: data.name.trim(),
+        email,
+        password: data.password,
+        role: 'user',
+        age: Number(data.age),
+        gender: data.gender,
+        height: Number(data.height),
+        weight: Number(data.weight),
+        medicalConditions: cleanConditions(data.medicalConditions),
+        noKnownConditions: data.noKnownConditions === true,
+      });
     }
-
-    const user = await User.create(newUser);
 
     const message =
       user.role === 'doctor'
@@ -83,8 +86,8 @@ async function login(req, res, next) {
       return res.status(400).json({ success: false, message: 'Please correct the highlighted fields.', errors });
     }
 
-    // We asked the schema to hide the password, so request it explicitly here
-    const user = await User.findOne({ email: email.trim().toLowerCase() }).select('+password');
+    // Look in both collections. We asked the schemas to hide the password, so request it here.
+    const user = await findAccountByEmail(email, true);
 
     // Same message for "no such email" and "wrong password" so attackers cannot guess emails
     if (!user || !(await user.matchPassword(password))) {

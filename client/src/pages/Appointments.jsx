@@ -32,7 +32,7 @@ function Appointments() {
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
 
-  const approved = !isDoctor || user.doctorProfile?.approvalStatus === 'approved';
+  const approved = !isDoctor || user.approvalStatus === 'approved';
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -172,7 +172,7 @@ function Appointments() {
                     <div className="d-flex flex-wrap justify-content-between gap-2 mb-2">
                       <div>
                         <h2 className="h6 fw-bold mb-0">{otherName(a)}</h2>
-                        {!isDoctor && a.doctor && <div className="small text-secondary">{a.doctor.doctorProfile?.specialization}</div>}
+                        {!isDoctor && a.doctor && <div className="small text-secondary">{a.doctor.specialization}</div>}
                         {isDoctor && a.user && <div className="small text-secondary">{a.user.age ? `${a.user.age} years` : ''} {a.user.gender || ''}</div>}
                       </div>
                       <div className="text-end">
@@ -184,8 +184,8 @@ function Appointments() {
                     </div>
                     <p className="mb-1"><i className="bi bi-clock me-1" aria-hidden="true"></i>
                       {formatDay(a.startAt)}, {formatTime(a.startAt)}–{formatTime(a.endAt)}</p>
-                    {a.mode === 'in-person' && a.doctor?.doctorProfile?.clinicAddress && (
-                      <p className="small mb-1"><i className="bi bi-geo-alt me-1" aria-hidden="true"></i>{a.doctor.doctorProfile.clinicAddress}</p>
+                    {a.mode === 'in-person' && a.doctor?.clinicAddress && (
+                      <p className="small mb-1"><i className="bi bi-geo-alt me-1" aria-hidden="true"></i>{a.doctor.clinicAddress}</p>
                     )}
                     <p className="small mb-2"><span className="fw-semibold">Reason:</span> {a.reason}</p>
                     {a.status === 'cancelled' && (

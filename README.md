@@ -11,6 +11,27 @@ A health and fitness management web application built with the MERN stack
 | Doctor | Manage professional profile and appointment slots (after admin approval) |
 | Admin  | Approve doctors, manage users and the health library |
 
+## Data models
+
+Patients and doctors are stored in **separate collections**:
+
+| Model | Collection | Who |
+|-------|------------|-----|
+| `User` (server/models/User.js) | users | Patients (role `user`) and the admin (role `admin`) |
+| `Doctor` (server/models/Doctor.js) | doctors | Doctors, with their professional details and approval status |
+
+An email address can only be used once across both collections.
+Login looks in both, so users and doctors use the same login page.
+
+**Upgrading an older database** (where doctors were stored in `users`): run this once in the server folder.
+
+```bash
+npm run migrate:doctors
+```
+
+It moves each doctor to the `doctors` collection with the same id and password,
+so their slots, appointments and messages keep working.
+
 ## Project structure
 
 ```

@@ -5,7 +5,7 @@ const appointmentSchema = new mongoose.Schema(
   {
     slot: { type: mongoose.Schema.Types.ObjectId, ref: 'Slot', required: true },
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-    doctor: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    doctor: { type: mongoose.Schema.Types.ObjectId, ref: 'Doctor', required: true },
     startAt: { type: Date, required: true },
     endAt: { type: Date, required: true },
     mode: { type: String, enum: ['chat', 'video', 'in-person'], required: true },

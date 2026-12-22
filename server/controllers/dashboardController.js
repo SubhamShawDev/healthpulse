@@ -87,7 +87,7 @@ async function getDashboard(req, res, next) {
     const appointments = await Appointment.find({ user: user._id, status: 'booked', endAt: { $gte: new Date() } })
       .sort({ startAt: 1 })
       .limit(3)
-      .populate('doctor', 'name doctorProfile.specialization');
+      .populate('doctor', 'name specialization');
 
     // ---------- Feed: new library content + friends' recent activity ----------
     const connections = await Connection.find({ status: 'accepted', $or: [{ requester: user._id }, { recipient: user._id }] });

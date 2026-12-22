@@ -64,7 +64,7 @@ function AdminUsers() {
       const res = await api.patch(`/admin/doctors/${doctor._id}/approval`, { status });
       replaceUser(res.data.user);
       setPendingDoctors((count) => {
-        const wasPending = doctor.doctorProfile.approvalStatus === 'pending';
+        const wasPending = doctor.approvalStatus === 'pending';
         return wasPending ? count - 1 : count;
       });
       setAlert({ type: 'success', message: res.data.message });
@@ -95,7 +95,7 @@ function AdminUsers() {
     try {
       const res = await api.delete(`/admin/users/${user._id}`);
       setUsers((current) => current.filter((u) => u._id !== user._id));
-      if (user.role === 'doctor' && user.doctorProfile?.approvalStatus === 'pending') {
+      if (user.role === 'doctor' && user.approvalStatus === 'pending') {
         setPendingDoctors((count) => count - 1);
       }
       setAlert({ type: 'success', message: res.data.message });
@@ -210,7 +210,7 @@ function AdminUsers() {
               </thead>
               <tbody>
                 {users.map((u) => {
-                  const approval = u.doctorProfile?.approvalStatus;
+                  const approval = u.approvalStatus;
                   const busy = busyId === u._id;
                   return (
                     <tr key={u._id}>
@@ -220,7 +220,7 @@ function AdminUsers() {
                       <td className="small">
                         {u.role === 'doctor' ? (
                           <>
-                            {u.doctorProfile.specialization}, {u.doctorProfile.qualification}
+                            {u.specialization}, {u.qualification}
                             <br />
                             <span className={`badge ${APPROVAL_BADGES[approval]} text-capitalize`}>{approval}</span>
                           </>

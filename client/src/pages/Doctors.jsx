@@ -83,15 +83,15 @@ function Doctors() {
                     <span className="hp-feature-icon flex-shrink-0"><i className="bi bi-person-badge" aria-hidden="true"></i></span>
                     <div>
                       <h2 className="h6 fw-bold mb-0">Dr. {d.name}</h2>
-                      <div className="small text-secondary">{d.doctorProfile.specialization} · {d.doctorProfile.qualification}</div>
+                      <div className="small text-secondary">{d.specialization} · {d.qualification}</div>
                     </div>
                   </div>
                   <div className="small mb-1">
                     <StarRating value={d.rating.average} />{' '}
                     {d.rating.count > 0 ? `${d.rating.average} (${d.rating.count} review${d.rating.count > 1 ? 's' : ''})` : 'No reviews yet'}
                   </div>
-                  <div className="small text-secondary mb-1"><i className="bi bi-briefcase me-1" aria-hidden="true"></i>{d.doctorProfile.experienceYears} years of experience</div>
-                  <div className="small text-secondary mb-2"><i className="bi bi-geo-alt me-1" aria-hidden="true"></i>{d.doctorProfile.clinicAddress}</div>
+                  <div className="small text-secondary mb-1"><i className="bi bi-briefcase me-1" aria-hidden="true"></i>{d.experienceYears} years of experience</div>
+                  <div className="small text-secondary mb-2"><i className="bi bi-geo-alt me-1" aria-hidden="true"></i>{d.clinicAddress}</div>
                   <div className="small mb-3">
                     {d.openSlots > 0 ? (
                       <span className="text-success"><i className="bi bi-calendar-check me-1" aria-hidden="true"></i>

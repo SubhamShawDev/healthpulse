@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken');
-const User = require('../models/User');
+const { findAccountById } = require('../utils/accounts');
 const registerCallHandlers = require('./callHandlers');
 
 // Sets up real-time communication with Socket.io.
@@ -12,7 +12,7 @@ function setupSocket(io) {
       const token = socket.handshake.auth?.token;
       if (!token) return next(new Error('Please log in.'));
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
-      const user = await User.findById(decoded.id).select('name role isActive');
+      const user = await findAccountById(decoded.id);
       if (!user || !user.isActive) return next(new Error('Account not available.'));
       socket.data.user = { _id: String(user._id), name: user.name, role: user.role };
       next();

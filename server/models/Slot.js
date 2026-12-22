@@ -5,7 +5,7 @@ const MODES = ['chat', 'video', 'in-person'];
 // A time slot a doctor opens for consultations. Users can only book "available" slots.
 const slotSchema = new mongoose.Schema(
   {
-    doctor: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    doctor: { type: mongoose.Schema.Types.ObjectId, ref: 'Doctor', required: true },
     startAt: { type: Date, required: true },
     endAt: { type: Date, required: true },
     mode: { type: String, enum: MODES, required: true },

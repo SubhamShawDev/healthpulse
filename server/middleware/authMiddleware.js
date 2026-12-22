@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken');
-const User = require('../models/User');
+const { findAccountById } = require('../utils/accounts');
 
 // protect: only lets the request continue if it carries a valid login token.
 // The frontend sends the token in the header:  Authorization: Bearer <token>
@@ -13,7 +13,8 @@ async function protect(req, res, next) {
     const token = header.split(' ')[1];
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    const user = await User.findById(decoded.id);
+    // The account may be a user/admin (users collection) or a doctor (doctors collection)
+    const user = await findAccountById(decoded.id);
     if (!user) {
       return res.status(401).json({ success: false, message: 'Your account no longer exists. Please register again.' });
     }

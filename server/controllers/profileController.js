@@ -1,4 +1,4 @@
-const User = require('../models/User');
+const { isEmailTaken } = require('../utils/accounts');
 const {
   validateName,
   validateEmail,
@@ -35,8 +35,7 @@ async function updateProfile(req, res, next) {
     // 2. If the email is changing, make sure nobody else already uses it
     const email = data.email.trim().toLowerCase();
     if (email !== user.email) {
-      const taken = await User.findOne({ email, _id: { $ne: user._id } });
-      if (taken) {
+      if (await isEmailTaken(email, user._id)) {
         return res.status(409).json({
           success: false,
           message: 'An account with this email already exists.',
@@ -59,11 +58,11 @@ async function updateProfile(req, res, next) {
     }
 
     if (user.role === 'doctor') {
-      user.doctorProfile.specialization = data.specialization;
-      user.doctorProfile.qualification = data.qualification.trim();
-      user.doctorProfile.experienceYears = Number(data.experienceYears);
-      user.doctorProfile.clinicAddress = data.clinicAddress.trim();
-      user.doctorProfile.about = (data.about || '').trim();
+      user.specialization = data.specialization;
+      user.qualification = data.qualification.trim();
+      user.experienceYears = Number(data.experienceYears);
+      user.clinicAddress = data.clinicAddress.trim();
+      user.about = (data.about || '').trim();
     }
 
     await user.save();

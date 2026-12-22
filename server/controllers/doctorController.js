@@ -1,12 +1,15 @@
 const mongoose = require('mongoose');
-const User = require('../models/User');
+const Doctor = require('../models/Doctor');
 const Slot = require('../models/Slot');
 const Appointment = require('../models/Appointment');
 const DoctorReview = require('../models/DoctorReview');
 const { isApprovedDoctor } = require('../utils/care');
 const { notify } = require('../utils/notify');
 
-const APPROVED_DOCTOR = { role: 'doctor', isActive: true, 'doctorProfile.approvalStatus': 'approved' };
+// Only approved, active doctors are shown to users
+const APPROVED_DOCTOR = { isActive: true, approvalStatus: 'approved' };
+// The public part of a doctor's profile (no email, password or reading list)
+const PUBLIC_FIELDS = 'name specialization qualification experienceYears clinicAddress about';
 
 // Average rating and number of reviews for a list of doctor ids
 async function ratingsFor(doctorIds) {
@@ -25,16 +28,16 @@ async function ratingsFor(doctorIds) {
 async function getDoctors(req, res, next) {
   try {
     const filter = { ...APPROVED_DOCTOR };
-    if (req.query.specialization) filter['doctorProfile.specialization'] = req.query.specialization;
+    if (req.query.specialization) filter.specialization = req.query.specialization;
     if (req.query.search) {
       const text = String(req.query.search).trim().slice(0, 50).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       filter.$or = [
         { name: { $regex: text, $options: 'i' } },
-        { 'doctorProfile.specialization': { $regex: text, $options: 'i' } },
-        { 'doctorProfile.clinicAddress': { $regex: text, $options: 'i' } },
+        { specialization: { $regex: text, $options: 'i' } },
+        { clinicAddress: { $regex: text, $options: 'i' } },
       ];
     }
-    const doctors = await User.find(filter).select('name gender doctorProfile').sort({ name: 1 });
+    const doctors = await Doctor.find(filter).select(PUBLIC_FIELDS).sort({ name: 1 });
     const ids = doctors.map((d) => d._id);
     const ratings = await ratingsFor(ids);
 
@@ -64,7 +67,7 @@ async function getDoctors(req, res, next) {
 async function getDoctor(req, res, next) {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ success: false, message: 'Doctor not found.' });
-    const doctor = await User.findOne({ _id: req.params.id, ...APPROVED_DOCTOR }).select('name gender doctorProfile');
+    const doctor = await Doctor.findOne({ _id: req.params.id, ...APPROVED_DOCTOR }).select(PUBLIC_FIELDS);
     if (!doctor) return res.status(404).json({ success: false, message: 'Doctor not found or not available.' });
 
     const [slots, reviews, ratings, myCompleted] = await Promise.all([

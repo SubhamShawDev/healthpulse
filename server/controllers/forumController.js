@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const ForumPost = require('../models/ForumPost');
+const { modelNameOf } = require('../utils/accounts');
 const { FORUM_CATEGORIES } = require('../utils/library');
 const { notify } = require('../utils/notify');
 
@@ -75,7 +76,7 @@ async function createPost(req, res, next) {
     if (!FORUM_CATEGORIES.includes(req.body.category)) errors.category = 'Please choose a category.';
     if (Object.keys(errors).length > 0) return res.status(400).json({ success: false, message: 'Please correct the highlighted fields.', errors });
 
-    const post = await ForumPost.create({ author: req.user._id, title, body, category: req.body.category });
+    const post = await ForumPost.create({ author: req.user._id, authorModel: modelNameOf(req.user), title, body, category: req.body.category });
     res.status(201).json({ success: true, message: 'Your discussion was posted.', post });
   } catch (error) {
     next(error);
@@ -93,7 +94,7 @@ async function addReply(req, res, next) {
     const post = await ForumPost.findById(req.params.id);
     if (!post) return res.status(404).json({ success: false, message: 'Discussion not found.' });
     if (post.replies.length >= 500) return res.status(400).json({ success: false, message: 'This discussion is full.' });
-    post.replies.push({ author: req.user._id, body });
+    post.replies.push({ author: req.user._id, authorModel: modelNameOf(req.user), body });
     post.lastActivityAt = new Date();
     await post.save();
 

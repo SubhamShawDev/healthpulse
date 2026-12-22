@@ -15,7 +15,7 @@ const SLOT_LENGTHS = [15, 20, 30, 45, 60];
 // Doctors open time slots here. Users can only book the slots shown as "Open".
 function DoctorSlots() {
   const { user } = useAuth();
-  const approved = user.doctorProfile?.approvalStatus === 'approved';
+  const approved = user.approvalStatus === 'approved';
 
   const [form, setForm] = useState({ date: todayString(), from: '09:00', to: '12:00', slotMinutes: '30', mode: 'video' });
   const [errors, setErrors] = useState({});

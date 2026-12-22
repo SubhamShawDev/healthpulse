@@ -1,4 +1,6 @@
 const User = require('../models/User');
+const Doctor = require('../models/Doctor');
+const { findAccountById } = require('../utils/accounts');
 const { notify } = require('../utils/notify');
 const deleteUserData = require('../utils/deleteUserData');
 
@@ -11,20 +13,29 @@ function escapeRegex(text) {
 async function getUsers(req, res, next) {
   try {
     const { role, approval, search } = req.query;
-    const filter = { role: { $ne: 'admin' } }; // the admin manages users and doctors, not other admins
 
-    if (role === 'user' || role === 'doctor') filter.role = role;
-    if (['pending', 'approved', 'rejected'].includes(approval)) {
-      filter.role = 'doctor';
-      filter['doctorProfile.approvalStatus'] = approval;
-    }
+    // Search text is matched against name and email in both collections
+    const searchFilter = {};
     if (search && search.trim()) {
       const pattern = new RegExp(escapeRegex(search.trim()), 'i');
-      filter.$or = [{ name: pattern }, { email: pattern }];
+      searchFilter.$or = [{ name: pattern }, { email: pattern }];
     }
 
-    const users = await User.find(filter).sort({ createdAt: -1 });
-    const pendingDoctors = await User.countDocuments({ role: 'doctor', 'doctorProfile.approvalStatus': 'pending' });
+    // Which collections to read: patients come from "users", doctors from "doctors".
+    // The admin manages users and doctors, not other admins.
+    const approvalFilter = ['pending', 'approved', 'rejected'].includes(approval);
+    const wantUsers = !approvalFilter && role !== 'doctor';
+    const wantDoctors = role !== 'user';
+
+    const doctorFilter = approvalFilter ? { ...searchFilter, approvalStatus: approval } : searchFilter;
+    const [patients, doctors] = await Promise.all([
+      wantUsers ? User.find({ ...searchFilter, role: 'user' }) : [],
+      wantDoctors ? Doctor.find(doctorFilter) : [],
+    ]);
+
+    // Newest accounts first
+    const users = [...patients, ...doctors].sort((a, b) => b.createdAt - a.createdAt);
+    const pendingDoctors = await Doctor.countDocuments({ approvalStatus: 'pending' });
 
     res.json({ success: true, count: users.length, pendingDoctors, users });
   } catch (error) {
@@ -39,7 +50,7 @@ async function updateUserStatus(req, res, next) {
       return res.status(400).json({ success: false, message: 'isActive must be true or false.' });
     }
 
-    const user = await User.findById(req.params.id);
+    const user = await findAccountById(req.params.id);
     if (!user) return res.status(404).json({ success: false, message: 'User not found.' });
     if (user.role === 'admin') {
       return res.status(400).json({ success: false, message: 'Admin accounts cannot be deactivated.' });
@@ -63,12 +74,12 @@ async function updateDoctorApproval(req, res, next) {
       return res.status(400).json({ success: false, message: 'Status must be approved, rejected or pending.' });
     }
 
-    const doctor = await User.findById(req.params.id);
-    if (!doctor || doctor.role !== 'doctor') {
+    const doctor = await Doctor.findById(req.params.id);
+    if (!doctor) {
       return res.status(404).json({ success: false, message: 'Doctor not found.' });
     }
 
-    doctor.doctorProfile.approvalStatus = status;
+    doctor.approvalStatus = status;
     await doctor.save();
     await notify(doctor._id, {
       type: 'system',
@@ -88,7 +99,7 @@ async function updateDoctorApproval(req, res, next) {
 // DELETE /api/admin/users/:id
 async function deleteUser(req, res, next) {
   try {
-    const user = await User.findById(req.params.id);
+    const user = await findAccountById(req.params.id);
     if (!user) return res.status(404).json({ success: false, message: 'User not found.' });
     if (user.role === 'admin') {
       return res.status(400).json({ success: false, message: 'Admin accounts cannot be deleted.' });

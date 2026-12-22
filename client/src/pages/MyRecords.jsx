@@ -239,7 +239,7 @@ function MyRecords() {
                         <div className="d-flex justify-content-between align-items-start gap-2">
                           <div>
                             <div className="fw-semibold">Dr. {doc.name}</div>
-                            <div className="small text-secondary">{doc.doctorProfile?.specialization}</div>
+                            <div className="small text-secondary">{doc.specialization}</div>
                             {share ? (
                               <div className="small mt-1">
                                 <span className="badge bg-success me-1">Sharing</span>

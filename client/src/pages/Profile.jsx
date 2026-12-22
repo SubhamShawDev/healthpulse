@@ -29,11 +29,11 @@ function userToForm(user) {
     weight: user.weight ?? '',
     medicalConditions: user.medicalConditions || [],
     noKnownConditions: user.noKnownConditions || false,
-    specialization: user.doctorProfile?.specialization || '',
-    qualification: user.doctorProfile?.qualification || '',
-    experienceYears: user.doctorProfile?.experienceYears ?? '',
-    clinicAddress: user.doctorProfile?.clinicAddress || '',
-    about: user.doctorProfile?.about || '',
+    specialization: user.specialization || '',
+    qualification: user.qualification || '',
+    experienceYears: user.experienceYears ?? '',
+    clinicAddress: user.clinicAddress || '',
+    about: user.about || '',
   };
 }
 
@@ -211,7 +211,7 @@ function Profile() {
   }
 
   const bmi = role === 'user' ? getBmi(profile.height, profile.weight) : null;
-  const approval = role === 'doctor' ? APPROVAL_INFO[profile.doctorProfile?.approvalStatus] : null;
+  const approval = role === 'doctor' ? APPROVAL_INFO[profile.approvalStatus] : null;
 
   return (
     <div className="mx-auto" style={{ maxWidth: 900 }}>
@@ -305,13 +305,13 @@ function Profile() {
                   <i className="bi bi-hospital text-primary me-2" aria-hidden="true"></i>Professional details
                 </h2>
                 <div className="row">
-                  <InfoItem label="Specialization" value={profile.doctorProfile.specialization} />
-                  <InfoItem label="Qualification" value={profile.doctorProfile.qualification} />
-                  <InfoItem label="Experience" value={`${profile.doctorProfile.experienceYears} years`} />
-                  <InfoItem label="Clinic address" value={profile.doctorProfile.clinicAddress} />
+                  <InfoItem label="Specialization" value={profile.specialization} />
+                  <InfoItem label="Qualification" value={profile.qualification} />
+                  <InfoItem label="Experience" value={`${profile.experienceYears} years`} />
+                  <InfoItem label="Clinic address" value={profile.clinicAddress} />
                 </div>
                 <div className="hp-label-muted">About</div>
-                <p className="mb-0">{profile.doctorProfile.about || '-'}</p>
+                <p className="mb-0">{profile.about || '-'}</p>
               </div>
             </div>
           )}

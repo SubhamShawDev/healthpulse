@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 const Slot = require('../models/Slot');
 const Appointment = require('../models/Appointment');
-const User = require('../models/User');
+const Doctor = require('../models/Doctor');
 const DoctorReview = require('../models/DoctorReview');
 const { isApprovedDoctor } = require('../utils/care');
 const { notify } = require('../utils/notify');
@@ -31,7 +31,7 @@ async function bookAppointment(req, res, next) {
     if (!slot) return res.status(404).json({ success: false, message: 'This slot no longer exists.' });
 
     // Only approved (compatible) doctors can be booked
-    const doctor = await User.findById(slot.doctor);
+    const doctor = await Doctor.findById(slot.doctor);
     if (!isApprovedDoctor(doctor)) {
       return res.status(400).json({ success: false, message: 'This doctor is not available for appointments.' });
     }
@@ -102,7 +102,7 @@ async function getAppointments(req, res, next) {
       .sort({ startAt: scope === 'upcoming' ? 1 : -1 })
       .limit(200)
       .populate('user', 'name email age gender')
-      .populate('doctor', 'name doctorProfile.specialization doctorProfile.clinicAddress');
+      .populate('doctor', 'name specialization clinicAddress');
 
     const reviewed = await DoctorReview.find({ appointment: { $in: appointments.map((a) => a._id) } }).select('appointment rating');
     const reviewMap = {};
@@ -125,7 +125,7 @@ async function getAppointment(req, res, next) {
     if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ success: false, message: 'Appointment not found.' });
     const appointment = await Appointment.findOne({ _id: req.params.id, $or: [{ user: req.user._id }, { doctor: req.user._id }] })
       .populate('user', 'name')
-      .populate('doctor', 'name doctorProfile.specialization');
+      .populate('doctor', 'name specialization');
     if (!appointment) return res.status(404).json({ success: false, message: 'Appointment not found.' });
     res.json({ success: true, appointment });
   } catch (error) {

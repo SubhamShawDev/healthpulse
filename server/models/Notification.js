@@ -4,7 +4,8 @@ const mongoose = require('mongoose');
 // Created by the server for alerts, reminders, friend requests, appointments, messages, etc.
 const notificationSchema = new mongoose.Schema(
   {
-    user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    // The id of the user, doctor or admin who receives the notification
+    user: { type: mongoose.Schema.Types.ObjectId, required: true },
     type: {
       type: String,
       enum: [
