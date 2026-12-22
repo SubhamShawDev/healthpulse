@@ -18,6 +18,7 @@ const connectionRoutes = require('./routes/connectionRoutes');
 const vitalRoutes = require('./routes/vitalRoutes');
 const reminderRoutes = require('./routes/reminderRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
+const recommendationRoutes = require('./routes/recommendationRoutes');
 
 const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
 const app = express();
@@ -40,6 +41,7 @@ app.use('/api/connections', connectionRoutes);
 app.use('/api/vitals', vitalRoutes);
 app.use('/api/reminders', reminderRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/recommendations', recommendationRoutes);
 
 // These two must come after all routes
 app.use(notFound);

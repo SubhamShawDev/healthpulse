@@ -45,6 +45,9 @@ const userSchema = new mongoose.Schema(
 
     // Story 2: whether accepted friends and family can see this user's workouts
     shareWorkouts: { type: Boolean, default: true },
+    // Story 4: personalised recommendations are only created after the user agrees
+    adviceConsent: { type: Boolean, default: false },
+    adviceConsentAt: { type: Date, default: null },
 
     doctorProfile: { type: doctorProfileSchema, default: undefined },
   },

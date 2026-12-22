@@ -214,3 +214,8 @@ footer.hp-footer {
 .hp-navbar .nav-link.btn-link:focus-visible {
   color: #fff;
 }
+
+/* ---------- Story 4: recommendation cards (coloured left edge by priority) ---------- */
+.hp-rec-high { border-left: 4px solid #dc3545 !important; }
+.hp-rec-medium { border-left: 4px solid #ffc107 !important; }
+.hp-rec-low { border-left: 4px solid #6c757d !important; }

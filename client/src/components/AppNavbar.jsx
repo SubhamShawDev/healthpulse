@@ -8,6 +8,7 @@ const LINKS_BY_ROLE = {
     { to: '/fitness', label: 'Fitness', icon: 'bi-activity' },
     { to: '/goals', label: 'Goals', icon: 'bi-bullseye' },
     { to: '/vitals', label: 'Vitals', icon: 'bi-heart-pulse' },
+    { to: '/recommendations', label: 'Tips', icon: 'bi-lightbulb' },
     { to: '/friends', label: 'Friends', icon: 'bi-people' },
   ],
   doctor: [{ to: '/profile', label: 'My Profile', icon: 'bi-person-vcard' }],
